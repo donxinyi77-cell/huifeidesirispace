@@ -1,1 +1,196 @@
 
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>huifeidesiriSpace</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f2f2f7;
+  --card: #ffffff;
+  --text: #1d1d1f;
+  --sub: #86868b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --card: #1c1c1e;
+    --text: #f5f5f7;
+    --sub: #98989d;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  padding: 25px 20px 50px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 700;
+}
+.avatar {
+  background: linear-gradient(135deg,#a6c0fe,#c3a6ff);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.hero { padding: 36px 0 24px; }
+small { color: var(--sub); }
+h1 {
+  font-size: 36px;
+  letter-spacing: -1.5px;
+  margin: 10px 0;
+}
+p { color: var(--sub); line-height: 1.7; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 14px;
+}
+.tile {
+  border: none;
+  text-align: left;
+  color: var(--text);
+  background: var(--card);
+  padding: 20px;
+  border-radius: 24px;
+  min-height: 155px;
+  box-shadow: 0 4px 20px #00000006;
+  font: inherit;
+  cursor: pointer;
+  transition: transform .2s;
+}
+.tile:active { transform: scale(.96); }
+.symbol {
+  font-size: 27px;
+  margin-bottom: 15px;
+}
+.tile strong {
+  display: block;
+  margin-bottom: 6px;
+}
+.quote, .panel {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 24px;
+  margin-top: 20px;
+}
+.quote h2 { font-size: 22px; }
+footer {
+  text-align: center;
+  color: var(--sub);
+  font-size: 12px;
+  padding: 30px 0;
+}
+#detail { scroll-margin-top: 20px; }
+@media(min-width:700px) {
+  .grid { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <span>huifeidesiriSpace</span>
+  <div class="avatar">S</div>
+</header>
+
+<section class="hero">
+  <small id="date"></small>
+  <h1>Hello, Siri.</h1>
+  <p>欢迎来到我的私人数字世界。<br>
+  在自己的世界里，自由生长。</p>
+</section>
+
+<div class="grid">
+  <button class="tile" onclick="show(0)">
+    <div class="symbol">📚</div>
+    <strong>大学学习</strong>
+    <small>My Study</small>
+  </button>
+  <button class="tile" onclick="show(1)">
+    <div class="symbol">🌐</div>
+    <strong>语言学习</strong>
+    <small>Languages</small>
+  </button>
+  <button class="tile" onclick="show(2)">
+    <div class="symbol">💗</div>
+    <strong>追星空间</strong>
+    <small>My Favorites</small>
+  </button>
+  <button class="tile" onclick="show(3)">
+    <div class="symbol">🍃</div>
+    <strong>生活管理</strong>
+    <small>My Life</small>
+  </button>
+  <button class="tile" onclick="show(4)">
+    <div class="symbol">✈️</div>
+    <strong>香港计划</strong>
+    <small>Hong Kong</small>
+  </button>
+  <button class="tile" onclick="show(5)">
+    <div class="symbol">🔒</div>
+    <strong>私人日记</strong>
+    <small>My Diary</small>
+  </button>
+</div>
+
+<section id="detail" class="panel" hidden>
+  <h2 id="sectionTitle"></h2>
+  <p id="sectionText"></p>
+</section>
+
+<section class="quote">
+  <small>DAILY QUOTE</small>
+  <h2>Become who you want to be.</h2>
+  <p>成为自己想成为的人。</p>
+</section>
+
+<footer>
+  Designed for Siri · My own little universe
+</footer>
+</main>
+
+<script>
+document.getElementById("date").textContent =
+new Date().toLocaleDateString("zh-CN", {
+  year:"numeric", month:"long",
+  day:"numeric", weekday:"long"
+});
+
+const sections = [
+  ["大学学习","课程表、护理知识、期末复习与错题本，即将上线。"],
+  ["语言学习","粤语、英语、每日学习任务与口语练习，即将上线。"],
+  ["追星空间","Irene、Wendy、Red Velvet、aespa，我的快乐收藏站。"],
+  ["生活管理","待办事项、习惯打卡与生活费管理，即将上线。"],
+  ["香港计划","向着未来的目标，一步一步前进。"],
+  ["私人日记","此功能尚未开放，等待安全登录系统完成。"]
+];
+
+function show(i) {
+  document.getElementById("sectionTitle").textContent = sections[i][0];
+  document.getElementById("sectionText").textContent = sections[i][1];
+  const panel = document.getElementById("detail");
+  panel.hidden = false;
+  panel.scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>
+
