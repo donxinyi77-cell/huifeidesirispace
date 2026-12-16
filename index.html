@@ -4,8 +4,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <title>huifeidesiriSpace</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root {
   color-scheme: light dark;
@@ -23,6 +23,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -32,164 +33,326 @@ body {
 main {
   max-width: 850px;
   margin: auto;
-  padding: 25px 20px 50px;
+  padding: 24px;
 }
 header {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  font-size: 17px;
-  font-weight: 700;
+  align-items: center;
+  gap: 12px;
 }
-.avatar {
-  background: linear-gradient(135deg,#a6c0fe,#c3a6ff);
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: white;
-}
-.hero { padding: 36px 0 24px; }
-small { color: var(--sub); }
+.hero { padding: 48px 0 30px; }
 h1 {
-  font-size: 36px;
-  letter-spacing: -1.5px;
-  margin: 10px 0;
+  font-size: 46px;
+  letter-spacing: -2px;
+  margin: 12px 0;
 }
-p { color: var(--sub); line-height: 1.7; }
+p { line-height: 1.7; }
+.sub { color: var(--sub); }
 .grid {
   display: grid;
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  gap: 14px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.card {
+  background: var(--card);
+  border-radius: 22px;
+  padding: 22px;
+  min-width: 0;
 }
 .tile {
-  border: none;
+  cursor: pointer;
   text-align: left;
   color: var(--text);
-  background: var(--card);
-  padding: 20px;
-  border-radius: 24px;
-  min-height: 155px;
-  box-shadow: 0 4px 20px #00000006;
+  border: 0;
+  min-height: 140px;
+}
+.emoji { font-size: 30px; }
+button {
   font: inherit;
   cursor: pointer;
-  transition: transform .2s;
 }
-.tile:active { transform: scale(.96); }
-.symbol {
-  font-size: 27px;
-  margin-bottom: 15px;
+.btn {
+  background: #007aff;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
 }
-.tile strong {
-  display: block;
-  margin-bottom: 6px;
+input, textarea {
+  width: 100%;
+  font: inherit;
+  padding: 14px;
+  border: 1px solid #8885;
+  border-radius: 12px;
+  margin: 8px 0;
+  background: var(--bg);
+  color: var(--text);
 }
-.quote, .panel {
-  background: var(--card);
-  border-radius: 24px;
-  padding: 24px;
-  margin-top: 20px;
+textarea { min-height: 120px; }
+.panel { margin-top: 20px; }
+.note {
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.quote h2 { font-size: 22px; }
+.note button { margin-right: 8px; }
 footer {
   text-align: center;
+  padding: 40px 0;
   color: var(--sub);
   font-size: 12px;
-  padding: 30px 0;
 }
-#detail { scroll-margin-top: 20px; }
-@media(min-width:700px) {
-  .grid { grid-template-columns: repeat(3,1fr); }
-}
+#status { overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
 <main>
 <header>
-  <span>huifeidesiriSpace</span>
-  <div class="avatar">S</div>
+  <strong>huifeidesiriSpace</strong>
+  <button class="btn" id="loginBtn">登录</button>
 </header>
 
 <section class="hero">
-  <small id="date"></small>
-  <h1>Hello, Siri.</h1>
-  <p>欢迎来到我的私人数字世界。<br>
-  在自己的世界里，自由生长。</p>
+  <small class="sub">MY LITTLE UNIVERSE</small>
+  <h1 id="greeting">Hello.</h1>
+  <p class="sub">在自己的世界里，自由生长。</p>
 </section>
 
-<div class="grid">
-  <button class="tile" onclick="show(0)">
-    <div class="symbol">📚</div>
-    <strong>大学学习</strong>
-    <small>My Study</small>
-  </button>
-  <button class="tile" onclick="show(1)">
-    <div class="symbol">🌐</div>
-    <strong>语言学习</strong>
-    <small>Languages</small>
-  </button>
-  <button class="tile" onclick="show(2)">
-    <div class="symbol">💗</div>
-    <strong>追星空间</strong>
-    <small>My Favorites</small>
-  </button>
-  <button class="tile" onclick="show(3)">
-    <div class="symbol">🍃</div>
-    <strong>生活管理</strong>
-    <small>My Life</small>
-  </button>
-  <button class="tile" onclick="show(4)">
-    <div class="symbol">✈️</div>
-    <strong>香港计划</strong>
-    <small>Hong Kong</small>
-  </button>
-  <button class="tile" onclick="show(5)">
-    <div class="symbol">🔒</div>
-    <strong>私人日记</strong>
-    <small>My Diary</small>
-  </button>
-</div>
+<h2>探索我的世界</h2>
+<div class="grid" id="publicGrid"></div>
 
-<section id="detail" class="panel" hidden>
-  <h2 id="sectionTitle"></h2>
-  <p id="sectionText"></p>
+<section id="privateSpace" hidden>
+  <h2>🔒 我的私人空间</h2>
+  <div class="grid" id="privateGrid"></div>
 </section>
 
-<section class="quote">
-  <small>DAILY QUOTE</small>
-  <h2>Become who you want to be.</h2>
-  <p>成为自己想成为的人。</p>
+<section class="card panel" id="loginPanel" hidden>
+  <h2>主人登录</h2>
+  <form id="loginForm">
+    <input id="email" type="email"
+      placeholder="电子邮箱"
+      autocomplete="username" required>
+    <input id="password" type="password"
+      placeholder="密码"
+      autocomplete="current-password" required>
+    <button class="btn" type="submit">登录</button>
+  </form>
 </section>
 
-<footer>
-  Designed for Siri · My own little universe
-</footer>
+<p id="status" role="status"></p>
+
+<section class="card panel" id="publicPanel" hidden>
+  <h2 id="publicTitle"></h2>
+  <p id="publicContent"></p>
+</section>
+
+<section class="panel" id="notesPanel" hidden>
+  <div class="card">
+    <h2 id="categoryTitle"></h2>
+    <form id="noteForm">
+      <input id="noteTitle" placeholder="记录标题" required>
+      <textarea id="noteContent"
+        placeholder="写下你的记录"></textarea>
+      <button class="btn" type="submit">保存记录</button>
+      <button type="button" id="cancelEdit">取消编辑</button>
+    </form>
+  </div>
+  <div id="notesList"></div>
+</section>
+
+<footer>© 2026 huifeidesiriSpace</footer>
 </main>
 
 <script>
-document.getElementById("date").textContent =
-new Date().toLocaleDateString("zh-CN", {
-  year:"numeric", month:"long",
-  day:"numeric", weekday:"long"
-});
+const db = supabase.createClient(
+  'https://idqdxwyhqlwbdlzlzwjb.supabase.co',
+  'sb_publishable_8m9Y_d0lJAE4Dbo1FEw6vQ_qfU3o6Bv'
+);
 
-const sections = [
-  ["大学学习","课程表、护理知识、期末复习与错题本，即将上线。"],
-  ["语言学习","粤语、英语、每日学习任务与口语练习，即将上线。"],
-  ["追星空间","Irene、Wendy、Red Velvet、aespa，我的快乐收藏站。"],
-  ["生活管理","待办事项、习惯打卡与生活费管理，即将上线。"],
-  ["香港计划","向着未来的目标，一步一步前进。"],
-  ["私人日记","此功能尚未开放，等待安全登录系统完成。"]
+const $ = id => document.getElementById(id);
+const status = msg => $('status').textContent = msg;
+
+const publicItems = [
+  ['👋','个人主页','欢迎来到我的个人空间。'],
+  ['💗','追星空间','收藏喜欢的音乐与美好瞬间。'],
+  ['🎨','个人作品','记录我的创意与作品。'],
+  ['☀️','生活管理','分享生活中的小目标。'],
+  ['📖','我的日记','记录愿意公开分享的日常。']
 ];
 
-function show(i) {
-  document.getElementById("sectionTitle").textContent = sections[i][0];
-  document.getElementById("sectionText").textContent = sections[i][1];
-  const panel = document.getElementById("detail");
-  panel.hidden = false;
-  panel.scrollIntoView({behavior:"smooth"});
+const privateItems = [
+  ['📚','大学学习','study'],
+  ['🌏','语言学习','language'],
+  ['✈️','香港计划','hongkong']
+];
+
+let user = null;
+let category = null;
+let editing = null;
+let generation = 0;
+
+function tile(icon, title, action, parent) {
+  const b = document.createElement('button');
+  b.className = 'card tile';
+  const e = document.createElement('div');
+  e.className = 'emoji';
+  e.textContent = icon;
+  const h = document.createElement('h3');
+  h.textContent = title;
+  b.append(e,h);
+  b.onclick = action;
+  parent.append(b);
 }
+
+publicItems.forEach(([icon,title,content]) => {
+  tile(icon,title,() => {
+    generation++;
+    $('notesPanel').hidden = true;
+    $('publicPanel').hidden = false;
+    $('publicTitle').textContent = title;
+    $('publicContent').textContent = content;
+    $('publicPanel').scrollIntoView({behavior:'smooth'});
+  },$('publicGrid'));
+});
+
+privateItems.forEach(([icon,title,key]) => {
+  tile(icon,title,() => {
+    if (!user) return;
+    category = key;
+    resetForm();
+    $('publicPanel').hidden = true;
+    $('categoryTitle').textContent = title;
+    $('notesPanel').hidden = false;
+    loadNotes();
+    $('notesPanel').scrollIntoView({behavior:'smooth'});
+  },$('privateGrid'));
+});
+
+function resetForm() {
+  editing = null;
+  $('noteForm').reset();
+}
+
+function updateSession(session) {
+  const next = session?.user || null;
+  if (user?.id !== next?.id || !next) {
+    generation++;
+    category = null;
+    resetForm();
+    $('notesList').replaceChildren();
+    $('notesPanel').hidden = true;
+  }
+  user = next;
+  $('privateSpace').hidden = !user;
+  $('loginBtn').textContent = user ? '退出' : '登录';
+  $('greeting').textContent = user ? 'Welcome back.' : 'Hello.';
+  if (user) $('loginPanel').hidden = true;
+}
+
+$('loginBtn').onclick = async () => {
+  if (user) {
+    const {error} = await db.auth.signOut();
+    if (error) return status(error.message);
+    updateSession(null);
+    status('已安全退出');
+  } else {
+    $('loginPanel').hidden = !$('loginPanel').hidden;
+    $('loginPanel').scrollIntoView({behavior:'smooth'});
+  }
+};
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const {data,error} = await db.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  $('password').value = '';
+  if (error) return status('登录失败：'+error.message);
+  updateSession(data.session);
+  status('登录成功');
+};
+
+async function loadNotes() {
+  if (!user || !category) return;
+  const ticket = ++generation;
+  $('notesList').replaceChildren();
+  const {data,error} = await db
+    .from('space_private_notes')
+    .select('id,title,content,created_at')
+    .eq('category',category)
+    .order('created_at',{ascending:false});
+
+  if (ticket !== generation || !user) return;
+  if (error) return status(error.message);
+  status('');
+
+  if (!data.length) {
+    $('notesList').textContent = '暂无记录';
+    return;
+  }
+
+  data.forEach(note => {
+    const box = document.createElement('article');
+    box.className = 'card note';
+
+    const h = document.createElement('h3');
+    h.textContent = note.title;
+
+    const p = document.createElement('p');
+    p.textContent = note.content;
+
+    const edit = document.createElement('button');
+    edit.textContent = '编辑';
+    edit.onclick = () => {
+      editing = note.id;
+      $('noteTitle').value = note.title;
+      $('noteContent').value = note.content;
+      $('noteForm').scrollIntoView({behavior:'smooth'});
+    };
+
+    const del = document.createElement('button');
+    del.textContent = '删除';
+    del.onclick = async () => {
+      if (!user || !confirm('确定删除这条记录？')) return;
+      const {error} = await db
+        .from('space_private_notes')
+        .delete().eq('id',note.id);
+      if (error) return status(error.message);
+      resetForm();
+      loadNotes();
+    };
+
+    box.append(h,p,edit,del);
+    $('notesList').append(box);
+  });
+}
+
+$('noteForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!user || !category) return;
+  const record = {
+    title: $('noteTitle').value.trim(),
+    content: $('noteContent').value,
+    category
+  };
+  if (!record.title) return status('请输入标题');
+  const query = db.from('space_private_notes');
+  const {error} = editing
+    ? await query.update(record).eq('id',editing)
+    : await query.insert(record);
+
+  if (error) return status('保存失败：'+error.message);
+  resetForm();
+  loadNotes();
+};
+
+$('cancelEdit').onclick = resetForm;
+
+db.auth.onAuthStateChange((event,session) => {
+  updateSession(session);
+});
 </script>
 </body>
 </html>
